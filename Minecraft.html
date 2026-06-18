@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Minecraft Мега-Энциклопедия</title>
+    <style>
+        /* ===== ОБЩЕЕ ===== */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background: #0f0f1a;
+            color: #e0e8f0;
+            min-height: 100vh;
+            padding: 12px;
+            background-image: radial-gradient(circle at 10% 20%, #1a2a1a, #0a0f0a);
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        /* ===== ШАПКА ===== */
+        .header {
+            text-align: center;
+            padding: 18px 0 12px;
+            border-bottom: 3px solid #4ade80;
+            margin-bottom: 24px;
+        }
+
+        .header h1 {
+            font-size: 36px;
+            font-weight: 800;
+            color: #4ade80;
+            text-shadow: 0 0 40px rgba(74, 222, 128, 0.15);
+            letter-spacing: 3px;
+        }
+
+        .header .sub {
+            font-size: 13px;
+            opacity: 0.4;
+            letter-spacing: 3px;
+            margin-top: 4px;
+        }
+
+        .header .stats {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 10px;
+            font-size: 13px;
+            opacity: 0.5;
+            flex-wrap: wrap;
+        }
+
+        /* ===== КАРТОЧКИ ===== */
+        .card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 28px;
+            padding: 22px 20px;
+            margin-bottom: 22px;
+            transition: 0.4s;
+        }
+
+        .card:hover {
+            border-color: rgba(74, 222, 128, 0.08);
+        }
+
+        h2 {
+            font-size: 22px;
+            font-weight: 600;
+            color: #4ade80;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            background: rgba(74, 222, 128, 0.12);
+            padding: 2px 12px;
+            border-radius: 40px;
+            font-size: 13px;
+            font-weight: 400;
+            color: #4ade80;
+        }
+
+        /* ===== ПОИСК И ФИЛЬТР ===== */
+        .search-box {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .search-box input {
+            flex: 1;
+            padding: 12px 18px;
+            border-radius: 60px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            background: rgba(0, 0, 0, 0.3);
+            color: #fff;
+            font-size: 15px;
+            outline: none;
+            min-width: 150px;
+        }
+
+        .search-box input:focus {
+            border-color: #4ade80;
+        }
+
+        .search-box select {
+            padding: 12px 18px;
+            border-radius: 60px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            background: rgba(0, 0, 0, 0.3);
+            color: #e0e8f0;
+            font-size: 15px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .search-box button {
+            padding: 12px 24px;
+            border-radius: 60px;
+            border: none;
+            background: #4ade80;
+            color: #0a0a1a;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .search-box button:hover {
+            background: #22c55e;
+            transform: scale(1.02);
+        }
+
+        /* ===== СЕТКА ===== */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .item-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            border-radius: 20px;
+            padding: 14px 10px;
+            text-align: center;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+
+        .item-card:hover {
+            background: rgba(74, 222, 128, 0.05);
+            border-color: #4ade80;
+            transform: translateY(-4px);
+        }
+
+        .item-card .icon {
+            font-size: 36px;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .item-card .name {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .item-card .desc {
+            font-size: 11px;
+            opacity: 0.4;
+            margin-top: 2px;
+        }
+
+        .item-card .tag {
+            display: inline-block;
+            background: rgba(74, 222, 128, 0.06);
+            padding: 1px 10px;
+            border-radius: 30px;
+            font-size: 10px;
+            color: #4ade80;
+            margin-top: 4px;
+        }
+
+        /* ===== МОДАЛКА ===== */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(8px);
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #1a1a30;
+            border: 1px solid #4ade80;
+            border-radius: 32px;
+            padding: 28px 22px;
+            max-width: 380px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+        }
+
+        .modal-content .modal-icon {
+            font-size: 56px;
+            display: block;
+            margin: 6px 0 8px;
+        }
+
+        .modal-content h3 {
+            font-size: 26px;
+            color: #4ade80;
+        }
+
+        .modal-content .modal-desc {
+            font-size: 15px;
+            opacity: 0.7;
+            margin: 10px 0 16px;
+            line-height: 1.5;
+        }
+
+        .modal-content .modal-tag {
+            background: rgba(74, 222, 128, 0.08);
+            padding: 4px 14px;
+            border-radius: 40px;
+            font-size: 12px;
+            color: #4ade80;
+            display: inline-block;
+            margin-bottom: 14px;
+        }
+
+        .modal-content .close-btn {
+            background: #4ade80;
+            border: none;
+            padding: 10px 30px;
+            border-radius: 60px;
+            font-weight: 700;
+            color: #0a0a1a;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .modal-content .close-btn:hover {
+            background: #22c55e;
+        }
+
+        /* ===== ПОДВАЛ ===== */
+        .footer {
+            text-align: center;
+            padding: 18px 0 8px;
+            border-top: 1px solid rgba(255, 255, 255, 0.02);
+            font-size: 12px;
+            opacity: 0.2;
+            letter-spacing: 2px;
+        }
+
+        /* ===== МОБИЛЬНЫЙ ===== */
+        @media (max-width: 600px) {
+            .header h1 { font-size: 26px; }
+            .grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+            .search-box input { min-width: 100%; }
+            .search-box select { min-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- ===== ШАПКА ===== -->
+    <div class="header">
+        <h1>⛏️ MEGA MINE</h1>
+        <div class="sub">полная энциклопедия · мобы · биомы · зелья · структуры · крафты · секреты</div>
+        <div class="stats">
+            <span>📦 41 запись</span>
+            <span>🔍 кликни на карточку</span>
+            <span id="visitCounter">👁️ 1</span>
+        </div>
+    </div>
+
+    <!-- ===== ПОИСК ===== -->
+    <div class="card">
+        <h2>🔍 Поиск</h2>
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Крипер, алмаз, незерит..." />
+            <select id="categoryFilter">
+                <option value="all">Все категории</option>
+                <option value="mob">Мобы</option>
+                <option value="biome">Биомы</option>
+                <option value="potion">Зелья</option>
+                <option value="structure">Структуры</option>
+                <option value="dimension">Измерения</option>
+                <option value="craft">Крафты</option>
+                <option value="secret">Секреты</option>
+                <option value="achievement">Достижения</option>
+            </select>
+            <button id="searchBtn">Найти</button>
+            <button id="resetBtn" style="background:transparent; color:#4ade80; border:1px solid rgba(74,222,128,0.2);">Сброс</button>
+        </div>
+        <div id="searchResult" style="font-size:14px; opacity:0.5; min-height:22px;"></div>
+    </div>
+
+    <!-- ===== КОНТЕЙНЕР ДЛЯ ВСЕХ СЕКЦИЙ ===== -->
+    <div id="sectionsContainer"></div>
+
+    <!-- ===== МОДАЛКА ===== -->
+    <div class="modal" id="modal">
+        <div class="modal-content">
+            <span class="modal-icon" id="modalIcon">💥</span>
+            <h3 id="modalName">Крипер</h3>
+            <div class="modal-tag" id="modalTag">моб</div>
+            <p class="modal-desc" id="modalDesc">Взрывается при приближении.</p>
+            <button class="close-btn" id="modalClose">Закрыть</button>
+        </div>
+    </div>
+
+    <!-- ===== ПОДВАЛ ===== -->
+    <div class="footer">
+        ⛏️ MegaMine · GLaDOS2135 · 2026
+    </div>
+
+</div>
+
+<script>
+    // ==============================================================
+    // 1. ДАННЫЕ (ВСЯ ЭНЦИКЛОПЕДИЯ)
+    // ==============================================================
+    const data = {
+        mob: [
+            { name: 'Крипер', icon: '💥', desc: 'Взрывается при приближении. Тише воды, ниже травы.' },
+            { name: 'Эндермен', icon: '👾', desc: 'Телепортируется. Не смотри в глаза.' },
+            { name: 'Скелет', icon: '🏹', desc: 'Стреляет из лука. Днём горит на солнце.' },
+            { name: 'Паук', icon: '🕷️', desc: 'Лазает по стенам. Днём нейтральный.' },
+            { name: 'Свинозомби', icon: '🐗', desc: 'Атакует в Незере. Золото — друг.' },
+            { name: 'Зомби', icon: '🧟', desc: 'Ходит ночью. Горит на солнце.' },
+            { name: 'Слизень', icon: '🟢', desc: 'Размножается. Падает на голову в болоте.' },
+            { name: 'Гаст', icon: '👻', desc: 'Летает в Незере. Плюётся огненными шарами.' },
+            { name: 'Ифрит', icon: '🔥', desc: 'Охраняет Незер-крепости. Летает и стреляет.' },
+            { name: 'Дракон Эндера', icon: '🐉', desc: 'Главный босс. Уничтожай кристаллы.' }
+        ],
+        biome: [
+            { name: 'Пустыня', icon: '🏜️', desc: 'Жарко, храмы, скелеты, деревни.' },
+            { name: 'Тайга', icon: '🌲', desc: 'Холодно, волки, ели.' },
+            { name: 'Болото', icon: '🌿', desc: 'Слизни, ведьмы, грязь.' },
+            { name: 'Ледяные пики', icon: '❄️', desc: 'Очень холодно, океан изо льда.' },
+            { name: 'Джунгли', icon: '🌴', desc: 'Густо, храмы, попугаи.' },
+            { name: 'Саванна', icon: '🦒', desc: 'Жарко, деревья, жирафы, лошади.' },
+            { name: 'Грибной остров', icon: '🍄', desc: 'Редкий, коровы-грибы.' },
+            { name: 'Тёмный лес', icon: '🌑', desc: 'Тёмно, деревья, пауки.' }
+        ],
+        potion: [
+            { name: 'Огнестойкость', icon: '🔥', desc: 'Не горишь в лаве.' },
+            { name: 'Скорость', icon: '💨', desc: 'Бегаешь быстрее.' },
+            { name: 'Исцеление', icon: '❤️', desc: 'Восстанавливает здоровье.' },
+            { name: 'Ночное зрение', icon: '🌙', desc: 'Всё видно как днём.' },
+            { name: 'Сила', icon: '⚔️', desc: 'Бьёшь сильнее.' },
+            { name: 'Регенерация', icon: '💚', desc: 'Здоровье восстанавливается само.' },
+            { name: 'Невидимость', icon: '👻', desc: 'Тебя не видно.' },
+            { name: 'Яд', icon: '☠️', desc: 'Отнимает здоровье.' }
+        ],
+        structure: [
+            { name: 'Деревня', icon: '🏘️', desc: 'Жители, сундуки, фермы.' },
+            { name: 'Храм в джунглях', icon: '🏛️', desc: 'Ловушки, сундуки.' },
+            { name: 'Пустынный храм', icon: '🏚️', desc: 'Сокровища, ТНТ.' },
+            { name: 'Крепость', icon: '🏯', desc: 'Портал в Эндер, библиотеки.' },
+            { name: 'Город Эндера', icon: '🌌', desc: 'В Эндере, много зелий.' },
+            { name: 'Незер-крепость', icon: '🏴', desc: 'Ифриты, слитки.' }
+        ],
+        dimension: [
+            { name: 'Обычный мир', icon: '🌍', desc: 'Начальный мир. День, ночь, мобы.' },
+            { name: 'Незер', icon: '🔥', desc: 'Адский мир. Лава, гасты, свинозомби.' },
+            { name: 'Эндер', icon: '🌌', desc: 'Тёмный мир. Дракон, эндер-города.' }
+        ],
+        craft: [
+            { name: 'Алмазная кирка', icon: '⛏️', desc: '3 алмаза + 2 палки.' },
+            { name: 'Меч', icon: '🗡️', desc: '2 материала + 1 палка.' },
+            { name: 'Незеритовый слиток', icon: '🔮', desc: 'В крепостях Незера.' },
+            { name: 'Портал в Незер', icon: '🌀', desc: 'Обсидиан + огниво.' },
+            { name: 'Портал в Эндер', icon: '🌌', desc: 'Глаза Эндера в рамку.' },
+            { name: 'Рамка', icon: '🖼️', desc: '8 палок + кожа.' }
+        ],
+        secret: [
+            { name: 'Как призвать Визиона', icon: '🐉', desc: 'Поставь кристаллы на алтарь в Эндере.' },
+            { name: 'Где найти крепость', icon: '🔍', desc: 'Используй Глаз Эндера.' },
+            { name: 'Не смотри Эндермену', icon: '👀', desc: 'В глаза — он атакует.' },
+            { name: 'Где найти обсидиан', icon: '🪨', desc: 'Залей лаву водой.' },
+            { name: 'Ферма опыта', icon: '🧪', desc: 'Построй спавнер или лови рыбу.' },
+            { name: 'Плавай в лаве', icon: '🌊', desc: 'Выпей зелье огнестойкости.' }
+        ],
+        achievement: [
+            { name: 'Открыть Незер', icon: '🌀', desc: 'Создай портал и войди.' },
+            { name: 'Победить дракона', icon: '🐉', desc: 'Убей Эндер-дракона.' },
+            { name: 'Полный незерит', icon: '🔮', desc: 'Собери полный набор.' },
+            { name: 'Все биомы', icon: '🌍', desc: 'Посети все биомы.' },
+            { name: 'Создать зелье', icon: '🧪', desc: 'Свари любое зелье.' },
+            { name: 'Сундук с алмазами', icon: '💎', desc: 'Найди сундук с алмазами.' }
+        ]
+    };
+
+    const sectionNames = {
+        mob: '👾 Мобы',
+        biome: '🌍 Биомы',
+        potion: '🧪 Зелья',
+        structure: '🏛️ Структуры',
+        dimension: '🌌 Измерения',
+        craft: '🛠️ Крафты',
+        secret: '🔮 Секреты',
+        achievement: '🏆 Достижения'
+    };
+
+    // ==============================================================
+    // 2. ОТРИСОВКА ВСЕХ СЕКЦИЙ
+    // ==============================================================
+    const container = document.getElementById('sectionsContainer');
+
+    function renderAll() {
+        container.innerHTML = '';
+        for (const [key, items] of Object.entries(data)) {
+            if (!items || items.length === 0) continue;
+            const section = document.createElement('div');
+            section.className = 'card';
+            section.dataset.category = key;
+
+            const title = document.createElement('h2');
+            title.innerHTML = `${sectionNames[key] || key} <span class="badge">${items.length}</span>`;
+            section.appendChild(title);
+
+            const grid = document.createElement('div');
+            grid.className = 'grid';
+
+            items.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'item-card';
+                card.dataset.name = item.name;
+                card.dataset.icon = item.icon || '❓';
+                card.dataset.desc = item.desc;
+                card.dataset.category = key;
+                card.innerHTML = `
+                            <span class="icon">${item.icon || '❓'}</span>
+                            <div class="name">${item.name}</div>
+                            <div class="desc">${item.desc.substring(0, 25)}${item.desc.length > 25 ? '…' : ''}</div>
+                            <span class="tag">${key}</span>
+                        `;
+                card.addEventListener('click', () => openModal(item, key));
+                grid.appendChild(card);
+            });
+
+            section.appendChild(grid);
+            container.appendChild(section);
+        }
+    }
+
+    renderAll();
+
+    // ==============================================================
+    // 3. МОДАЛЬНОЕ ОКНО
+    // ==============================================================
+    const modal = document.getElementById('modal');
+    const modalIcon = document.getElementById('modalIcon');
+    const modalName = document.getElementById('modalName');
+    const modalTag = document.getElementById('modalTag');
+    const modalDesc = document.getElementById('modalDesc');
+
+    function openModal(item, category) {
+        modalIcon.textContent = item.icon || '❓';
+        modalName.textContent = item.name;
+        modalTag.textContent = sectionNames[category] || category;
+        modalDesc.textContent = item.desc;
+        modal.classList.add('active');
+    }
+
+    document.getElementById('modalClose').addEventListener('click', () => modal.classList.remove('active'));
+    modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('active'); });
+
+    // ==============================================================
+    // 4. ПОИСК И ФИЛЬТРАЦИЯ
+    // ==============================================================
+    const searchInput = document.getElementById('searchInput');
+    const categoryFilter = document.getElementById('categoryFilter');
+    const searchBtn = document.getElementById('searchBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const searchResult = document.getElementById('searchResult');
+
+    function filterAll() {
+        const query = searchInput.value.toLowerCase().trim();
+        const category = categoryFilter.value;
+        let visibleCount = 0;
+
+        document.querySelectorAll('.card').forEach(section => {
+            const sectionCat = section.dataset.category;
+            let sectionVisible = false;
+
+            section.querySelectorAll('.item-card').forEach(card => {
+                const name = card.dataset.name.toLowerCase();
+                const desc = card.dataset.desc.toLowerCase();
+                const cat = card.dataset.category;
+
+                const matchCategory = category === 'all' || cat === category;
+                const matchQuery = !query || name.includes(query) || desc.includes(query);
+
+                if (matchCategory && matchQuery) {
+                    card.style.display = 'block';
+                    sectionVisible = true;
+                    visibleCount++;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+
+            section.style.display = sectionVisible ? 'block' : 'none';
+        });
+
+        searchResult.textContent = visibleCount > 0 ? `🔍 Найдено: ${visibleCount} записей` : '😕 Ничего не найдено. Попробуй другое слово.';
+    }
+
+    searchBtn.addEventListener('click', filterAll);
+    searchInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') filterAll(); });
+    categoryFilter.addEventListener('change', filterAll);
+
+    resetBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        categoryFilter.value = 'all';
+        filterAll();
+        searchResult.textContent = '🔍 Поиск сброшен. Показаны все записи.';
+    });
+
+    // ==============================================================
+    // 5. СЧЁТЧИК ПОСЕЩЕНИЙ
+    // ==============================================================
+    let visits = parseInt(localStorage.getItem('mineVisits')) || 0;
+    visits++;
+    localStorage.setItem('mineVisits', visits);
+    document.getElementById('visitCounter').textContent = '👁️ ' + visits;
+
+    // ==============================================================
+    // 6. ЗАГРУЗКА
+    // ==============================================================
+    console.log('⛏️ MegaMine загружена, GLaDOS2135');
+    filterAll();
+</script>
+</body>
+</html>
